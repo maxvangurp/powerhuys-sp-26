@@ -19,6 +19,10 @@
   .fb-doos textarea{min-height:130px;margin-top:10px;resize:vertical}.fb-rij{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
   .fb-mic{background:var(--m);color:var(--g)}.fb-mic.aan{background:var(--r);animation:fbp 1.2s infinite}@keyframes fbp{50%{opacity:.6}}
   .fb-stuur{background:var(--g)}.fb-weg{background:transparent;color:var(--g);border:2px solid var(--g)}.fb-status{font-size:14px;color:#4a6b63}
+  .fb-wie{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}.fb-wie button{font:600 15px ZSC,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:9px 14px;border-radius:999px;border:2px solid var(--g);background:#fff;color:var(--g);cursor:pointer}
+  .fb-wie button.aan{background:var(--g);color:var(--c)}.fb-wie-l{font:600 13px ZSC,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#4a6b63;margin:0 0 6px}
+  .fb-naam[hidden]{display:none}.fb-goed{background:#fff;color:var(--g);border:2px solid var(--g);margin-left:8px}.fb-goed:hover{background:var(--m)}
+  .fb-wiebox .fb-doos{width:min(440px,100%)}
   .fb-ak{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:600 16px ZSC,sans-serif;text-transform:uppercase;letter-spacing:.03em}
   .fb-ak input{width:26px;height:26px;accent-color:#0a332c;cursor:pointer}.fb-ak small{font:12px ZS,sans-serif;text-transform:none;color:#4a6b63;letter-spacing:0}`;
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
@@ -26,20 +30,39 @@
   const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tijd = (t) => new Date(t).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const naamOpslag = () => localStorage.getItem('ph-naam') || '';
+  // Wie geeft de feedback: de mensen van PowerHuys (MTMO) die op deze pagina meekijken, en een vrije naam.
+  const MENSEN = ['Dennis', 'Robert', 'Minouche'];
+  const wieHtml = `<p class="fb-wie-l">Wie ben je?</p><div class="fb-wie">${MENSEN.map((n) => `<button type="button" data-n="${n}">${n}</button>`).join('')}<button type="button" data-n="">Iemand anders</button></div><input class="fb-naam" placeholder="Je naam" autocomplete="name" hidden>`;
+  function koppelWie(doos) {
+    const knoppen = [...doos.querySelectorAll('.fb-wie button')], inp = doos.querySelector('.fb-naam');
+    const zet = (n) => { const bekend = MENSEN.includes(n); knoppen.forEach((b) => b.classList.toggle('aan', bekend ? b.dataset.n === n : (b.dataset.n === '' && inp.dataset.anders === '1'))); inp.hidden = bekend || inp.dataset.anders !== '1'; inp.value = bekend ? n : inp.value; };
+    knoppen.forEach((b) => b.onclick = () => { inp.dataset.anders = b.dataset.n ? '' : '1'; if (!b.dataset.n) { inp.value = MENSEN.includes(inp.value) ? '' : inp.value; zet(''); inp.focus(); } else zet(b.dataset.n); });
+    return { vul: () => { const n = naamOpslag(); inp.dataset.anders = n && !MENSEN.includes(n) ? '1' : ''; inp.value = n; zet(n); }, naam: () => inp.value.trim() };
+  }
 
   // ---------- Modal ----------
   document.body.insertAdjacentHTML('beforeend', `<div class="fb-modal" role="dialog" aria-modal="true"><div class="fb-doos">
     <h3>Feedback</h3><p class="over"></p>
-    <input class="fb-naam" placeholder="Je naam" autocomplete="name">
+    ${wieHtml}
     <textarea class="fb-tekst" placeholder="Typ je feedback, of druk op Inspreken en praat gewoon."></textarea>
     <div class="fb-rij"><button class="fb-knop fb-mic" type="button">🎙 Inspreken</button><span class="fb-status"></span></div>
     <div class="fb-rij"><button class="fb-knop fb-stuur" type="button">Versturen</button><button class="fb-knop fb-weg" type="button">Annuleren</button></div>
   </div></div>`);
-  const M = document.querySelector('.fb-modal'), tx = M.querySelector('.fb-tekst'), nm = M.querySelector('.fb-naam'), st = M.querySelector('.fb-status'), mic = M.querySelector('.fb-mic');
+  const M = document.querySelector('.fb-modal'), tx = M.querySelector('.fb-tekst'), W = koppelWie(M), st = M.querySelector('.fb-status'), mic = M.querySelector('.fb-mic');
   let item = '', rec = null, herk = null, stukken = [], audioType = '', basisTekst = '';
 
-  const open = (it) => { item = it; M.querySelector('.over').textContent = it ? `Over: ${it}` : 'Algemene feedback op deze pagina'; nm.value = naamOpslag(); tx.value = ''; st.textContent = ''; stukken = []; M.classList.add('open'); (nm.value ? tx : nm).focus(); };
+  const open = (it) => { item = it; M.querySelector('.over').textContent = it ? `Over: ${it}` : 'Algemene feedback op deze pagina'; W.vul(); tx.value = ''; st.textContent = ''; stukken = []; M.classList.add('open'); tx.focus(); };
   const sluit = () => { stopOpname(); M.classList.remove('open'); };
+
+  // Kleine keuze "wie ben je" voor akkoord, gewenst budget en Goed zo (zonder het tekstvak).
+  document.body.insertAdjacentHTML('beforeend', `<div class="fb-modal fb-wiebox" role="dialog" aria-modal="true"><div class="fb-doos"><h3>Wie ben je?</h3><p class="over">Dan weten we van wie dit komt.</p>${wieHtml}<div class="fb-rij"><button class="fb-knop fb-stuur" type="button">Verder</button><button class="fb-knop fb-weg" type="button">Annuleren</button></div></div></div>`);
+  const WB = document.querySelector('.fb-wiebox'), W2 = koppelWie(WB);
+  const kiesNaam = () => naamOpslag() ? Promise.resolve(naamOpslag()) : new Promise((klaar) => {
+    W2.vul(); WB.classList.add('open');
+    const af = (n) => { WB.classList.remove('open'); if (n) localStorage.setItem('ph-naam', n); klaar(n); };
+    WB.querySelector('.fb-stuur').onclick = () => W2.naam() && af(W2.naam());
+    WB.querySelector('.fb-weg').onclick = () => af('');
+  });
   M.querySelector('.fb-weg').onclick = sluit;
   M.addEventListener('click', (e) => { if (e.target === M) sluit(); });
 
@@ -80,11 +103,12 @@
     await new Promise((r) => setTimeout(r, 300));
     const tekst = tx.value.trim();
     const blob = stukken.length ? new Blob(stukken, { type: audioType }) : null;
+    if (!W.naam()) { st.textContent = 'Kies eerst wie je bent, dan weten we bij wie we terugkomen.'; return; }
     if (!tekst && !blob) { st.textContent = 'Typ of spreek eerst iets in.'; return; }
-    localStorage.setItem('ph-naam', nm.value.trim());
+    localStorage.setItem('ph-naam', W.naam());
     st.textContent = 'Versturen…';
     try {
-      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ klant: KLANT, soort: 'feedback', item, naam: nm.value.trim(), tekst, audio: blob ? await naarB64(blob) : undefined, audioType, pagina }) });
+      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ klant: KLANT, soort: 'feedback', item, naam: W.naam(), tekst, audio: blob ? await naarB64(blob) : undefined, audioType, pagina }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).fout || r.status);
       st.textContent = 'Dank je, ontvangen.';
       await laad();
@@ -99,9 +123,18 @@
       let k = el.querySelector(':scope > .fb-blok');
       if (!k) { k = document.createElement('div'); k.className = 'fb-blok'; el.appendChild(k); }
       const mijn = data.feedback.filter((f) => f.item === it);
-      k.innerHTML = `<button class="fb-knop" type="button">Feedback op ${esc(it)}${mijn.length ? ` <span class="n">${mijn.length}</span>` : ''}</button>` +
+      k.innerHTML = `<button class="fb-knop" type="button">Feedback op ${esc(it)}${mijn.length ? ` <span class="n">${mijn.length}</span>` : ''}</button><button class="fb-knop fb-goed" type="button" title="Eén klik: dit is goed zo">✓ Goed zo</button>` +
         (mijn.length ? `<ul class="fb-lijst">${mijn.map((f) => `<li>${esc(f.tekst) || '<i>Spraakbericht</i>'}<small>${esc(f.naam || 'Anoniem')} · ${tijd(f.tijd)}</small>${f.audioUrl ? `<audio controls preload="none" src="${esc(f.audioUrl)}"></audio>` : ''}</li>`).join('')}</ul>` : '');
       k.querySelector('button').onclick = () => open(it);
+      k.querySelector('.fb-goed').onclick = async (e) => {
+        const b = e.currentTarget, naam = await kiesNaam(); if (!naam) return;
+        b.disabled = true; b.textContent = 'Bezig…';
+        try {
+          const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ klant: KLANT, soort: 'feedback', item: it, naam, tekst: 'Goed zo, akkoord op deze versie.', pagina }) });
+          if (!r.ok) throw new Error(r.status);
+          await laad();
+        } catch { alert('Opslaan lukte niet. Probeer het nog eens.'); b.disabled = false; b.textContent = '✓ Goed zo'; }
+      };
     });
     document.querySelectorAll('input[data-akkoord]').forEach((cb) => {
       const a = data.akkoord[cb.dataset.akkoord];
@@ -120,8 +153,8 @@
   document.addEventListener('change', async (e) => {
     const cb = e.target.closest && e.target.closest('input[data-akkoord]');
     if (!cb) return;
-    let naam = naamOpslag();
-    if (!naam) { naam = (prompt('Je naam, voor bij het akkoord:') || '').trim(); if (naam) localStorage.setItem('ph-naam', naam); }
+    const naam = await kiesNaam();
+    if (!naam) { cb.checked = !cb.checked; return; }
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ klant: KLANT, soort: 'akkoord', item: cb.dataset.akkoord, waarde: cb.checked, naam, pagina }) });
       if (!r.ok) throw new Error(r.status);
@@ -136,8 +169,8 @@
     const el = k.closest('[data-gewenst]'), inp = el.querySelector('input');
     const bedrag = inp.value.replace(/[^0-9,.]/g, '').trim();
     if (!bedrag) { inp.focus(); return; }
-    let naam = naamOpslag();
-    if (!naam) { naam = (prompt('Je naam, voor bij het bedrag:') || '').trim(); if (naam) localStorage.setItem('ph-naam', naam); }
+    const naam = await kiesNaam();
+    if (!naam) return;
     k.disabled = true; k.textContent = 'Bezig…';
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ klant: KLANT, soort: 'feedback', item: 'Gewenst budget · ' + el.dataset.gewenst, naam, tekst: `Gewenst: € ${bedrag} per maand`, pagina }) });
@@ -155,6 +188,7 @@
 
   const z = document.createElement('button');
   z.className = 'fb-knop fb-zwevend'; z.type = 'button'; z.textContent = 'Feedback geven';
+  // Andere naam kiezen kan altijd in het feedbackvenster; daar staat de keuze bovenaan.
   z.onclick = () => open('');
   document.body.appendChild(z);
   laad();
