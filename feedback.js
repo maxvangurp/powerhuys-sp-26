@@ -19,7 +19,7 @@
   .fb-doos textarea{min-height:130px;margin-top:10px;resize:vertical}.fb-rij{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
   .fb-mic{background:var(--m);color:var(--g)}.fb-mic.aan{background:var(--r);animation:fbp 1.2s infinite}@keyframes fbp{50%{opacity:.6}}
   .fb-stuur{background:var(--g)}.fb-weg{background:transparent;color:var(--g);border:2px solid var(--g)}.fb-status{font-size:14px;color:#4a6b63}
-  .fb-wie{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}.fb-wie button{font:600 15px ZSC,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:9px 14px;border-radius:999px;border:2px solid var(--g);background:#fff;color:var(--g);cursor:pointer}
+  .fb-wie{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}.fb-wie-g{width:86px;font:600 12px ZSC,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#4a6b63}@media(max-width:520px){.fb-wie-g{width:100%}}.fb-wie button{font:600 14px ZSC,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:7px 12px;border-radius:999px;border:2px solid var(--g);background:#fff;color:var(--g);cursor:pointer}
   .fb-wie button.aan{background:var(--g);color:var(--c)}.fb-wie-l{font:600 13px ZSC,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#4a6b63;margin:0 0 6px}
   .fb-naam[hidden]{display:none}.fb-goed{background:#fff;color:var(--g);border:2px solid var(--g);margin-left:8px}.fb-goed:hover{background:var(--m)}
   .fb-wiebox .fb-doos{width:min(440px,100%)}
@@ -30,9 +30,10 @@
   const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tijd = (t) => new Date(t).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const naamOpslag = () => localStorage.getItem('ph-naam') || '';
-  // Wie geeft de feedback: de mensen van PowerHuys (MTMO) die op deze pagina meekijken, en een vrije naam.
-  const MENSEN = ['Dennis', 'Robert', 'Minouche'];
-  const wieHtml = `<p class="fb-wie-l">Wie ben je?</p><div class="fb-wie">${MENSEN.map((n) => `<button type="button" data-n="${n}">${n}</button>`).join('')}<button type="button" data-n="">Iemand anders</button></div><input class="fb-naam" placeholder="Je naam" autocomplete="name" hidden>`;
+  // Wie geeft de feedback: PowerHuys (MTMO) en het Aizy-team, plus een vrije naam.
+  const GROEPEN = [['PowerHuys', ['Dennis', 'Robert', 'Minouche']], ['Aizy', ['Ramon', 'Tom', 'Enrico', 'Max']]];
+  const MENSEN = GROEPEN.flatMap((g) => g[1]);
+  const wieHtml = `<p class="fb-wie-l">Wie ben je?</p>${GROEPEN.map(([g, ns]) => `<div class="fb-wie"><span class="fb-wie-g">${g}</span>${ns.map((n) => `<button type="button" data-n="${n}">${n}</button>`).join('')}</div>`).join('')}<div class="fb-wie"><span class="fb-wie-g"></span><button type="button" data-n="">Iemand anders</button></div><input class="fb-naam" placeholder="Je naam" autocomplete="name" hidden>`;
   function koppelWie(doos) {
     const knoppen = [...doos.querySelectorAll('.fb-wie button')], inp = doos.querySelector('.fb-naam');
     const zet = (n) => { const bekend = MENSEN.includes(n); knoppen.forEach((b) => b.classList.toggle('aan', bekend ? b.dataset.n === n : (b.dataset.n === '' && inp.dataset.anders === '1'))); inp.hidden = bekend || inp.dataset.anders !== '1'; inp.value = bekend ? n : inp.value; };
