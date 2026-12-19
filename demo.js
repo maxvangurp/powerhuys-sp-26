@@ -26,6 +26,7 @@
     .filter((e) => e.offsetParent !== null || e.getClientRects().length)
     .sort((a, b) => parseFloat(a.dataset.demo) - parseFloat(b.dataset.demo));
   if (!document.querySelector('[data-demo]')) return;
+  // knop links onder, buiten de tabbalk (.phtabs) en niet over de feedbackknop rechts onder
 
   const knop = document.createElement('button');
   knop.className = 'dm-knop' + (localStorage.getItem('ph-demo-gezien') ? '' : ' nieuw');
@@ -38,6 +39,12 @@
 
   function start(n) {
     lijst = stappen(); if (!lijst.length) return;
+    // Op de eerste pagina (data-demo-feedback op <body>) als laatste stap de zwevende feedbackknop van feedback.js.
+    const fb = document.querySelector('.fb-zwevend');
+    if (fb && document.body.dataset.demoFeedback) {
+      fb.dataset.demoKop = 'Feedback geven'; fb.dataset.demoTekst = 'Met deze knop geef je overal feedback op de pagina, getypt of ingesproken. Het komt direct bij ons binnen, en je ziet het daarna terug bij het onderdeel.';
+      lijst.push(fb);
+    }
     localStorage.setItem('ph-demo-gezien', '1'); knop.classList.remove('nieuw'); knop.style.display = 'none';
     laag = document.createElement('div'); laag.className = 'dm-laag';
     gat = document.createElement('div'); gat.className = 'dm-gat';
