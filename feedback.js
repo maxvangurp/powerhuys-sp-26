@@ -109,6 +109,12 @@
       const info = cb.parentElement.querySelector('small');
       if (info) info.textContent = a ? `${a.waarde ? 'Akkoord' : 'Ingetrokken'} · ${a.naam || 'Anoniem'} · ${tijd(a.tijd)}` : '';
     });
+    document.querySelectorAll('[data-gewenst]').forEach((el) => {
+      const it = 'Gewenst budget · ' + el.dataset.gewenst;
+      const l = data.feedback.filter((f) => f.item === it).sort((x, y) => new Date(x.tijd) - new Date(y.tijd)).pop();
+      const info = el.querySelector('small');
+      if (info) info.textContent = l ? `${l.tekst} · ${l.naam || 'Anoniem'} · ${tijd(l.tijd)}` : '';
+    });
     document.dispatchEvent(new CustomEvent('fb-klaar', { detail: data }));
   }
   document.addEventListener('change', async (e) => {
@@ -121,6 +127,24 @@
       if (!r.ok) throw new Error(r.status);
       data.akkoord = (await r.json()).akkoord; teken();
     } catch { cb.checked = !cb.checked; alert('Opslaan lukte niet. Probeer het nog eens.'); }
+  });
+
+  // Gewenst budget: opgeslagen als feedback op 'Gewenst budget · <regel>'.
+  document.addEventListener('click', async (e) => {
+    const k = e.target.closest && e.target.closest('.gw-stuur');
+    if (!k) return;
+    const el = k.closest('[data-gewenst]'), inp = el.querySelector('input');
+    const bedrag = inp.value.replace(/[^0-9,.]/g, '').trim();
+    if (!bedrag) { inp.focus(); return; }
+    let naam = naamOpslag();
+    if (!naam) { naam = (prompt('Je naam, voor bij het bedrag:') || '').trim(); if (naam) localStorage.setItem('ph-naam', naam); }
+    k.disabled = true; k.textContent = 'Bezig…';
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ klant: KLANT, soort: 'feedback', item: 'Gewenst budget · ' + el.dataset.gewenst, naam, tekst: `Gewenst: € ${bedrag} per maand`, pagina }) });
+      if (!r.ok) throw new Error(r.status);
+      inp.value = ''; await laad();
+    } catch { alert('Opslaan lukte niet. Probeer het nog eens.'); }
+    k.disabled = false; k.textContent = 'Doorgeven';
   });
 
   async function laad() {
