@@ -124,7 +124,7 @@
       let k = el.querySelector(':scope > .fb-blok');
       if (!k) { k = document.createElement('div'); k.className = 'fb-blok'; el.appendChild(k); }
       const mijn = data.feedback.filter((f) => f.item === it);
-      k.innerHTML = `<button class="fb-knop" type="button">Feedback op ${esc(it)}${mijn.length ? ` <span class="n">${mijn.length}</span>` : ''}</button><button class="fb-knop fb-goed" type="button" title="Eén klik: dit is goed zo">✓ Goed zo</button>` +
+      k.innerHTML = `<button class="fb-knop" type="button" title="Feedback op ${esc(it)}">Feedback geven${mijn.length ? ` <span class="n">${mijn.length}</span>` : ''}</button><button class="fb-knop fb-goed" type="button" title="Eén klik: dit is goed zo">✓ Goed zo</button>` +
         (mijn.length ? `<ul class="fb-lijst">${mijn.map((f) => `<li>${esc(f.tekst) || '<i>Spraakbericht</i>'}<small>${esc(f.naam || 'Anoniem')} · ${tijd(f.tijd)}</small>${f.audioUrl ? `<audio controls preload="none" src="${esc(f.audioUrl)}"></audio>` : ''}</li>`).join('')}</ul>` : '');
       k.querySelector('button').onclick = () => open(it);
       k.querySelector('.fb-goed').onclick = async (e) => {
