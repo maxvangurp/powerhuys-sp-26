@@ -1,7 +1,7 @@
 // Feedback en akkoord voor PowerHuys: tekst, inspreken (spraak naar tekst + opname) en akkoordvinkjes.
 // Opslag via de Edge Function klantfeedback (Aizy). Elementen: [data-item] krijgt een feedbackknop, input[data-akkoord] een akkoordvinkje.
 (() => {
-  const API = 'https://cqaalgvjalzmxgwkaqmy.supabase.co/functions/v1/klantfeedback';
+  const API = 'https://dswcmplccvxbyrhcicrp.supabase.co/functions/v1/klantfeedback';
   const KLANT = 'powerhuys';
   const pagina = location.pathname;
   let data = { feedback: [], akkoord: {} };
