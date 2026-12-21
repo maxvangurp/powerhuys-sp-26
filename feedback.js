@@ -175,7 +175,7 @@
     if (!naam) return;
     k.disabled = true; k.textContent = 'Bezig…';
     try {
-      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ klant: KLANT, soort: 'feedback', item: 'Gewenst budget · ' + el.dataset.gewenst, naam, tekst: `Gewenst: € ${bedrag} per maand`, pagina }) });
+      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ klant: KLANT, soort: 'feedback', item: 'Gewenst budget · ' + el.dataset.gewenst, naam, tekst: `Gewenst: € ${bedrag} per ${el.dataset.eenheid || 'maand'}`, pagina }) });
       if (!r.ok) throw new Error(r.status);
       inp.value = ''; await laad();
     } catch { alert('Opslaan lukte niet. Probeer het nog eens.'); }
