@@ -141,7 +141,8 @@
       const a = data.akkoord[cb.dataset.akkoord];
       cb.checked = !!(a && a.waarde);
       const info = cb.parentElement.querySelector('small');
-      if (info) info.textContent = a ? `${a.waarde ? 'Akkoord' : 'Ingetrokken'} · ${a.naam || 'Anoniem'} · ${tijd(a.tijd)}` : '';
+      const klaar = cb.dataset.akkoord.startsWith('Klaar · ');
+      if (info) info.textContent = a ? `${a.waarde ? (klaar ? 'Afgevinkt' : 'Akkoord') : (klaar ? 'Teruggezet' : 'Ingetrokken')} · ${a.naam || 'Anoniem'} · ${tijd(a.tijd)}` : '';
     });
     document.querySelectorAll('[data-gewenst]').forEach((el) => {
       const it = 'Gewenst budget · ' + el.dataset.gewenst;
