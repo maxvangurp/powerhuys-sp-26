@@ -4,6 +4,7 @@
   const HOOFD = [['plan/', 'Campagneplan'], ['', 'Advertenties'], ['budget/', 'Budget'], ['live/', 'Live'], ['resultaten/', 'Resultaten']];
   const ACTIES = [
     ['leadformulier/', 'Test leadformulier', 'Voorstel, stappenplan en checklists'],
+    ['verificatie/', 'Adverteerdersverificatie', 'Google Ads: briefing en checklist'],
     ['herkomst/', 'Briefing voor IT', 'Herkomst vastleggen bij elke aanmelding'],
     ['plan/#nodig', 'Optimalisaties', 'Vier punten om af te vinken'],
   ];
