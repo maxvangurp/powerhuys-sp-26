@@ -3,7 +3,7 @@
   const hier = document.currentScript, basis = new URL('.', hier.src).href;
   const HOOFD = [['plan/', 'Campagneplan'], ['', 'Advertenties'], ['budget/', 'Budget'], ['live/', 'Live'], ['resultaten/', 'Resultaten']];
   const ACTIES = [
-    ['leadformulier/', 'Test leadformulier', 'Voorstel, stappenplan en checklists'],
+    ['leadformulier/', 'Test leadformulier', 'Wat er nog nodig is om te starten'],
     ['verificatie/', 'Adverteerdersverificatie', 'Google Ads: briefing en checklist'],
     ['herkomst/', 'Briefing voor IT', 'Herkomst vastleggen bij elke aanmelding'],
     ['plan/#nodig', 'Optimalisaties', 'Vier punten om af te vinken'],
