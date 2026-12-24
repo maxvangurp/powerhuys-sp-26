@@ -10,6 +10,7 @@
   .fb-knop{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:var(--g);color:var(--c);border:0;border-radius:999px;font:600 15px ZSC,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:9px 16px;cursor:pointer}
   .fb-knop:hover{background:#123f37}.fb-knop .n{background:var(--r);color:var(--g);border-radius:999px;padding:1px 8px;font-size:13px}
   .fb-zwevend{position:fixed;right:20px;bottom:20px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.25);background:var(--r);color:var(--g);font-size:17px;padding:14px 22px}
+  .fb-blok{margin-top:22px}.fb-blok>.fb-knop{margin:0 8px 8px 0;border:2px solid var(--g);height:40px;box-sizing:border-box;vertical-align:top}.fb-donker>.fb-goed{border-color:#fff}.fb-donker>.fb-knop:not(.fb-goed){border-color:var(--c)}.fb-blok .fb-lijst{margin-top:4px}
   .fb-lijst{margin:10px 0 0;padding:0;list-style:none;max-width:70ch}.fb-lijst li{background:#fff;color:#0a332c;border-left:4px solid var(--goud);padding:8px 12px;margin:6px 0;font-size:15px}
   .fb-lijst small{display:block;color:#4a6b63;font-size:12px}.fb-lijst audio{display:block;margin-top:6px;height:34px;box-shadow:none}
   .fb-modal{position:fixed;inset:0;background:rgba(10,51,44,.6);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
@@ -122,8 +123,9 @@
   function teken() {
     document.querySelectorAll('[data-item]').forEach((el) => {
       const it = el.dataset.itemLive || el.dataset.item;
-      let k = el.querySelector(':scope > .fb-blok');
-      if (!k) { k = document.createElement('div'); k.className = 'fb-blok'; el.appendChild(k); }
+      let k = el.querySelector(':scope > .fb-blok, :scope > .in > .fb-blok');
+      if (!k) { k = document.createElement('div'); k.className = 'fb-blok'; ([...el.querySelectorAll(':scope > .in')].pop() || el).appendChild(k);
+        const [r, g, b] = getComputedStyle(k).color.match(/\d+/g).map(Number); if (r + g + b > 450) k.classList.add('fb-donker'); }
       const mijn = data.feedback.filter((f) => f.item === it);
       k.innerHTML = `<button class="fb-knop" type="button" title="Feedback op ${esc(it)}">Feedback geven${mijn.length ? ` <span class="n">${mijn.length}</span>` : ''}</button><button class="fb-knop fb-goed" type="button" title="Eén klik: dit is goed zo">✓ Goed zo</button>` +
         (mijn.length ? `<ul class="fb-lijst">${mijn.map((f) => `<li>${esc(f.tekst) || '<i>Spraakbericht</i>'}<small>${esc(f.naam || 'Anoniem')} · ${tijd(f.tijd)}</small>${f.audioUrl ? `<audio controls preload="none" src="${esc(f.audioUrl)}"></audio>` : ''}</li>`).join('')}</ul>` : '');
