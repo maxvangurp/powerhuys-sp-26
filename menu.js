@@ -1,12 +1,12 @@
 /* Hoofdmenu van alle pagina's: hier staat het één keer. Een pagina laadt het met <script src="../menu.js"></script> direct na <body>. */
 (() => {
   const hier = document.currentScript, basis = new URL('.', hier.src).href;
-  const HOOFD = [['plan/', 'Campagneplan'], ['', 'Advertenties'], ['budget/', 'Budget'], ['live/', 'Live'], ['resultaten/', 'Resultaten']];
+  const HOOFD = [['plan/', 'Campagneplan'], ['', 'Advertenties'], ['retargeting/', 'Retargeting'], ['budget/', 'Budget'], ['live/', 'Live'], ['resultaten/', 'Resultaten']];
   const ACTIES = [
-    ['leadformulier/', 'Test leadformulier', 'Wat er nog nodig is om te starten'],
-    ['verificatie/', 'Adverteerdersverificatie', 'Google Ads: briefing en checklist'],
+    ['leadformulier/', 'Test leadformulier', 'Live sinds 24 december: stand en checklist'],
+    ['verificatie/', 'Adverteerdersverificatie', 'Afgerond: goedgekeurd op 22 december'],
     ['herkomst/', 'Briefing voor IT', 'Herkomst vastleggen bij elke aanmelding'],
-    ['plan/#nodig', 'Optimalisaties', 'Vier punten om af te vinken'],
+    ['plan/#nodig', 'Open punten', 'Vier optimalisaties en wat al klaar is'],
   ];
   const NASLAG = ['techniek/', 'Meting en instellingen'];
   const pad = location.href.split(/[?#]/)[0].replace(/index\.html$/, '').slice(basis.length);
@@ -16,7 +16,7 @@
   const css = `
   .phm{position:sticky;top:0;z-index:45;height:56px;box-sizing:border-box;display:flex;align-items:center;gap:28px;padding:0 max(24px,calc((100% - 1240px)/2));background:#0a332c;color:#FBF0E7;border-bottom:1px solid rgba(251,240,231,.18);font:600 16px/1.2 ZSC,sans-serif}
   .phm *{box-sizing:border-box}.phm a{color:inherit;text-decoration:none}.phm .phm-logo{display:flex;flex:none}.phm-logo svg{height:28px;width:auto;display:block}
-  .phm-rij{display:flex;align-items:stretch;gap:24px;height:100%;flex:1}
+  .phm-rij{display:flex;align-items:stretch;gap:22px;height:100%;flex:1}
   .phm-tab,.phm-knop{display:flex;align-items:center;gap:8px;height:100%;padding:3px 2px 0;border:0;border-bottom:3px solid transparent;background:none;color:inherit;font:inherit;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
   .phm-tab:hover,.phm-knop:hover{border-bottom-color:rgba(179,161,111,.6)}.phm [aria-current].phm-tab,.phm-knop.nu{border-bottom-color:#B3A16F}
   .phm a:focus-visible,.phm button:focus-visible{outline:2px solid #E8849D;outline-offset:-2px}
@@ -24,7 +24,7 @@
   .phm-lijst{position:absolute;left:-14px;top:100%;width:340px;padding:8px;background:#FBF0E7;color:#0a332c;border-radius:0 0 12px 12px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
   .phm-lijst[hidden]{display:none}.phm-item{display:block;padding:11px 14px;border-radius:8px;letter-spacing:.02em}.phm-item:hover{background:#efe3d8}.phm-item[aria-current]{background:#C1D8C0}
   .phm-item small{display:block;margin-top:3px;font:400 14px/1.35 ZS,system-ui,sans-serif;letter-spacing:0;color:#4a6b63}.phm-mob{display:none}
-  @media(max-width:1020px){.phm{padding:0 16px;justify-content:space-between}.phm-mob{display:flex}.phm-rij{display:none}
+  @media(max-width:1180px){.phm{padding:0 16px;justify-content:space-between}.phm-mob{display:flex}.phm-rij{display:none}
    .phm.open .phm-rij{display:block;position:absolute;left:0;right:0;top:100%;height:auto;max-height:calc(100vh - 56px);overflow:auto;padding:8px;background:#FBF0E7;color:#0a332c;box-shadow:0 18px 50px rgba(0,0,0,.3)}
    .phm-tab{height:auto;padding:13px 14px;border:0;border-radius:8px;font-size:18px;letter-spacing:.02em;text-transform:none}.phm [aria-current].phm-tab{background:#C1D8C0}
    .phm-acties{height:auto;margin:8px 0;padding:8px 0;border:solid #d9cbbd;border-width:1px 0}.phm-acties::before{content:'Acties';display:block;padding:6px 14px 4px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:#4a6b63}.phm-naslag{margin-left:0}.phm-acties>.phm-knop{display:none}.phm-lijst,.phm-lijst[hidden]{display:block;position:static;width:auto;padding:0;box-shadow:none;border-radius:0}.phm-item{font-size:18px}}

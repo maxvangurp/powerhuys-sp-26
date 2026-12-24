@@ -10,7 +10,7 @@
   .fb-knop{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:var(--g);color:var(--c);border:0;border-radius:999px;font:600 15px ZSC,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:9px 16px;cursor:pointer}
   .fb-knop:hover{background:#123f37}.fb-knop .n{background:var(--r);color:var(--g);border-radius:999px;padding:1px 8px;font-size:13px}
   .fb-zwevend{position:fixed;right:20px;bottom:20px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.25);background:var(--r);color:var(--g);font-size:17px;padding:14px 22px}
-  .fb-lijst{margin:10px 0 0;padding:0;list-style:none;max-width:70ch}.fb-lijst li{background:#fff;border-left:4px solid var(--goud);padding:8px 12px;margin:6px 0;font-size:15px}
+  .fb-lijst{margin:10px 0 0;padding:0;list-style:none;max-width:70ch}.fb-lijst li{background:#fff;color:#0a332c;border-left:4px solid var(--goud);padding:8px 12px;margin:6px 0;font-size:15px}
   .fb-lijst small{display:block;color:#4a6b63;font-size:12px}.fb-lijst audio{display:block;margin-top:6px;height:34px;box-shadow:none}
   .fb-modal{position:fixed;inset:0;background:rgba(10,51,44,.6);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
   .fb-modal.open{display:flex}.fb-doos{background:var(--c);color:var(--g);width:min(560px,100%);border-radius:14px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
@@ -24,6 +24,7 @@
   .fb-naam[hidden]{display:none}.fb-goed{background:#fff;color:var(--g);border:2px solid var(--g);margin-left:8px}.fb-goed:hover{background:var(--m)}
   .fb-wiebox .fb-doos{width:min(440px,100%)}
   .fb-ak{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:600 16px ZSC,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+  .fb-ak input:disabled{cursor:default;opacity:1}@media(max-width:640px){.fb-zwevend{right:12px;bottom:12px;padding:11px 16px;font-size:14px}}.fb-zwevend,.dm-knop{transition:opacity .2s,transform .2s}@media(max-width:820px){.ph-top .fb-zwevend,.ph-top .dm-knop{opacity:0;transform:translateY(80px);pointer-events:none}}
   .fb-ak input{width:26px;height:26px;accent-color:#0a332c;cursor:pointer}.fb-ak small{font:12px ZS,sans-serif;text-transform:none;color:#4a6b63;letter-spacing:0}`;
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
 
@@ -139,10 +140,11 @@
     });
     document.querySelectorAll('input[data-akkoord]').forEach((cb) => {
       const a = data.akkoord[cb.dataset.akkoord];
-      cb.checked = !!(a && a.waarde);
+      const vast = cb.dataset.klaar; // data-klaar="Dennis, 22 dec": door Aizy vastgesteld, staat altijd op klaar
+      cb.checked = !!vast || !!(a && a.waarde); cb.disabled = !!vast;
       const info = cb.parentElement.querySelector('small');
       const klaar = cb.dataset.akkoord.startsWith('Klaar · ');
-      if (info) info.textContent = a ? `${a.waarde ? (klaar ? 'Afgevinkt' : 'Akkoord') : (klaar ? 'Teruggezet' : 'Ingetrokken')} · ${a.naam || 'Anoniem'} · ${tijd(a.tijd)}` : '';
+      if (info) info.textContent = vast ? `Klaar · ${vast}` : a ? `${a.waarde ? (klaar ? 'Afgevinkt' : 'Akkoord') : (klaar ? 'Teruggezet' : 'Ingetrokken')} · ${a.naam || 'Anoniem'} · ${tijd(a.tijd)}` : '';
     });
     document.querySelectorAll('[data-gewenst]').forEach((el) => {
       const it = 'Gewenst budget · ' + el.dataset.gewenst;
@@ -193,5 +195,8 @@
   // Andere naam kiezen kan altijd in het feedbackvenster; daar staat de keuze bovenaan.
   z.onclick = () => open('');
   document.body.appendChild(z);
+  // Op mobiel blijven de zwevende knoppen weg zolang het openingsscherm in beeld is.
+  const top = () => document.documentElement.classList.toggle('ph-top', scrollY < innerHeight * .6);
+  addEventListener('scroll', top, { passive: true }); addEventListener('resize', top); top();
   laad();
 })();
